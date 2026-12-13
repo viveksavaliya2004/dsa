@@ -4,53 +4,46 @@ public:
         int n = mat.size();
         int m = mat[0].size();
 
-        vector<vector<int>> dist(n, vector<int>(m, 0));
-        vector<vector<bool>> vis(n, vector<bool>(m, false));
+        vector<vector<bool>> vi(n, vector<bool>(m, 0));
+        vector<vector<int>> di(n, vector<int>(m, 0));
 
         queue<pair<pair<int,int>, int>> q;
 
+        // Push all 0s into queue
         for(int i = 0; i < n; i++) {
             for(int j = 0; j < m; j++) {
                 if(mat[i][j] == 0) {
                     q.push({{i, j}, 0});
-                    vis[i][j] = true;
+                    vi[i][j] = 1;
                 }
             }
         }
 
+        int dr[] = {-1, 0, 1, 0};
+        int dc[] = {0, 1, 0, -1};
+
         while(!q.empty()) {
             int row = q.front().first.first;
             int col = q.front().first.second;
-            int d = q.front().second;
+            int dist = q.front().second;
             q.pop();
 
-            dist[row][col] = d;
+            di[row][col] = dist;
 
-            // UP
-            if(row - 1 >= 0 && !vis[row - 1][col]) {
-                vis[row - 1][col] = true;
-                q.push({{row - 1, col}, d + 1});
-            }
+            for(int k = 0; k < 4; k++) {
+                int nr = row + dr[k];
+                int nc = col + dc[k];
 
-            // RIGHT
-            if(col + 1 < m && !vis[row][col + 1]) {
-                vis[row][col + 1] = true;
-                q.push({{row, col + 1}, d + 1});
-            }
+                if(nr >= 0 && nr < n &&
+                   nc >= 0 && nc < m &&
+                   !vi[nr][nc]) {
 
-            // DOWN
-            if(row + 1 < n && !vis[row + 1][col]) {
-                vis[row + 1][col] = true;
-                q.push({{row + 1, col}, d + 1});
-            }
-
-            // LEFT
-            if(col - 1 >= 0 && !vis[row][col - 1]) {
-                vis[row][col - 1] = true;
-                q.push({{row, col - 1}, d + 1});
+                    vi[nr][nc] = 1;
+                    q.push({{nr, nc}, dist + 1});
+                }
             }
         }
 
-        return dist;
+        return di;
     }
 };
